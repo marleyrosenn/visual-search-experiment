@@ -1,0 +1,115 @@
+---
+title: "Response Time in Single-feature vs. Conjunction Visual Search"
+author:
+  - name: "Marley Rosen"
+    corresponding: true
+    affiliations:
+      - name: "Tufts University"
+# The gratitude field below is REQUIRED for all students: it's every
+# homework's Sources section in its APA-native home, the author note.
+# Honest acknowledgments never lower your grade. Keep it as ONE quoted
+# string (no `>` or `|` block style — apaquarto silently drops those).
+author-note:
+  disclosures:
+    gratitude: "Thank you to Dr. Heather Urry for teaching the content that led to the completion of this experiment and report and to Dr. Stephanie Badde for teaching the content that inspired this study. AI provided the skeleton for image embed in figures 1 and 2."
+format: apaquarto-pdf
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+## Method
+
+It's important to note that this study hasn't actually been run yet; all data is simulated. This study measures the time it takes individuals (in milliseconds) to identify a target object in a 4x4 array within two different visual search types. The goal is to determine if the type of visual search influences response time.
+
+In the first search type, called single-feature, the objects vary by only one feature—rotation. Each object is the letter T but only one of the objects is facing upright. An example of a single feature visual search trial is shown in @fig-single . In the second search type, each object differs by two features (or a “conjunction" of features)—rotation and shape.The array consists of both T's and L's in different orientations, but again, there is only one upright T. An example of a conjunction visual search trial is shown in @fig-conj .
+
+In both visual searches, the participant is asked to indicate when they have spotted the target object by pressing the space bar and the response time for that trial is recorded. There are nine different arrays per search type and 36 trials are run total, each array occurring twice but in a randomized order. Between each trial the participant is shown a visual fixation for one second.
+
+```{r}
+#| label: fig-single
+#| fig-cap: "Example of single feature search trial"
+#| out-width: "50%"
+
+knitr::include_graphics("single_01.png")
+```
+
+```{r}
+#| label: fig-conj
+#| fig-cap: "Example of conjunction search trial"
+#| out-width: "50%"
+
+knitr::include_graphics("conjunction_01.png")
+```
+
+## Results
+
+Each violin in @fig-results shows the spread and relative concentration of mean response times (RT) for each of 50 participants in a given search type (either single-feature or conjunction). The IQR for each search type is represented by the vertical white box with the median as the horizontal line in the center. Each participant's average response time within each search type is represented by a different colored dot, with the line connecting them illustrating that individual's change in mean response time across search types.
+
+```{r}
+library(tidyverse)
+```
+
+```{r}
+set.seed(2026)
+n <- 50  # simulated participants; each one does both conditions, as in HW6
+
+mean_a      <- 1025  # condition_a (single feature) mean
+sd_a        <- 300   # how much people differ in condition_a
+mean_effect <- -250   # the average difference: condition_b (conjunction) minus condition_a (single feature)
+sd_effect   <- 100   # how much that difference varies from person to person
+
+single_feature <- rnorm(n, mean = mean_a, sd = sd_a)
+effect      <- rnorm(n, mean = mean_effect, sd = sd_effect)
+conjunction <- single_feature + effect   # the same people, plus their own effect
+
+
+by_participant <- tibble(
+  participant = rep(1:n, times = 2),
+  condition   = rep(c("single_feature", "conjunction"), each = n),
+  mean_rt     = c(single_feature, conjunction)
+)
+```
+
+```{r}
+write_csv(by_participant, "../data/final_project_simulated.csv")
+```
+
+```{r}
+summary_table <- by_participant |>
+  group_by(condition) |>
+  summarize(
+    sd_rt = sd(mean_rt),
+    mean_rt = mean(mean_rt),
+    n = n()
+  )
+```
+
+```{r}
+mean_single_feature <- summary_table$mean_rt[
+  summary_table$condition == "single_feature"]
+sd_single_feature <- summary_table$sd_rt[summary_table$condition == "single_feature"]
+mean_conjunction <- summary_table$mean_rt[
+  summary_table$condition == "conjunction"]
+sd_conjunction <- summary_table$sd_rt[summary_table$condition == "conjunction"]
+
+```
+
+Reaction times were slower in the single feature search condition (M = `{r} round(mean_single_feature,1)` ms, SD = `{r} round(sd_single_feature, 1)`) than the conjunction search condition (M = `{r} round(mean_conjunction, 1)` ms, SD = `{r} round(sd_conjunction, 1)`)
+
+```{r}
+#| label: fig-results
+#| fig-cap: "Mean response time by participant and search type"
+p <- ggplot (data = by_participant, 
+             mapping = aes(x = condition, y = mean_rt))
+p +
+  geom_violin(fill = "darkcyan", color = NA) +
+  geom_boxplot(width = 0.2, outlier.shape = NA) +
+  geom_line (mapping = aes(group = participant,
+                           color = participant)) +
+  geom_point(mapping = aes(color = participant)) +
+  theme(legend.position = "none") +
+  labs(x="Condition", y="Mean RT, trials (ms)")
+
+```
