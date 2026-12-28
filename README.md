@@ -4,7 +4,7 @@ This repo contains a psychology experiment with simulated data and an analysis. 
 
 ## What's in this repo
 
-- `task/` — contains all the files necessary to run the task including the task itself, the python script for it, the conditions file that assigns the image for each trial to its corresponding search type, and the folder with the images themselves. When the experiment is run, a -data/- subfolder is automatically generated here.
+- `task/` — contains all the files necessary to run the task including the task itself, the python script for it, the conditions file that assigns the image for each trial to its corresponding search type, and the folder with the images themselves. When the experiment is run, a -'data/' - subfolder is automatically generated here.
 - `data/` — contains a singular file with the data of 50 simulated participants that I used for my analysis.
 - `analysis/` — contains an APA-style report in multiple formats (.qmd and pdf) of my experiment run with simulated data. It also contains the images necessary to produce this report.
 
